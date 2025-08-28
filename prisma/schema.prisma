@@ -31,7 +31,6 @@ model Users {
  
   addresses        Address[]
   cards            Card[]
-
   subscriptions     Subscription[] // Cambiar de subscriptionData a subscriptions para relación 1:N
 }
 
@@ -120,4 +119,45 @@ model Card {
   state           String?
   postalCode      String?
   countryCode     String?
+}
+
+
+model Product {
+  id Int @id @default(autoincrement())
+  name String
+  description String
+  price Decimal
+  currency String @default("MXN")
+  category String?
+  isActive Boolean
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  charges Charge[]
+}
+
+model Charge {
+  id String @id @default(uuid())
+  openpayId String @unique
+  productId Int
+  amount Decimal @db.Decimal(10, 2)
+  currency          String   @default("MXN")
+  method            String
+  status            String   // completed, failed, cancelled, in_progress
+  customerId        String?  // ID del customer en OpenPay
+  customerName      String
+  customerEmail     String
+  description       String?
+  orderId           String?
+  metadata          Json?
+  creationDate      DateTime
+  operationDate     DateTime?
+  errorMessage      String?
+  authorizationCode String?
+
+  product Product @relation(fields: [productId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
 }
